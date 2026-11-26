@@ -377,8 +377,10 @@ uint32_t TDeckBoard::begin(uint32_t disable_hw_init)
     boot_ms_ = millis();
 
     // Early probe: try to bring up serial ASAP for boot diagnostics.
+#if !(defined(TRAIL_MATE_DISABLE_UART_LOG) && TRAIL_MATE_DISABLE_UART_LOG)
     Serial.begin(115200);
     delay(20);
+#endif
     Serial.println("[TDeckBoard] begin: early probe start");
 
     // T-Deck requires the power enable pin to be asserted very early.

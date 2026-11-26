@@ -283,7 +283,7 @@ def configure_esp8266audio_for_esp32():
     # logger definition; keep the full-library fallback for other ESP boards.
     if pio_env in ("tlora_pager_sx1262", "tlora_pager_sx1262_debug"):
         desired_src_filter = ["-<*>"]
-    elif pio_env in ("tdeck", "tdeck_debug"):
+    elif pio_env in ("tdeck", "tdeck_debug", "tdeck_plus_fast"):
         desired_src_filter = [
             "-<*>",
             "+<AudioLogger.cpp>",
@@ -342,6 +342,7 @@ def configure_radiolib_for_sx1262_esp32():
         "tlora_pager_sx1262_debug",
         "tdeck",
         "tdeck_debug",
+        "tdeck_plus_fast",
     ):
         return
 
@@ -376,6 +377,7 @@ def configure_lvgl_for_esp32_ui():
         "tlora_pager_sx1262_debug",
         "tdeck",
         "tdeck_debug",
+        "tdeck_plus_fast",
     ):
         return
 
@@ -430,6 +432,7 @@ def configure_crypto_for_sx1262_esp32():
         "tlora_pager_sx1262_debug",
         "tdeck",
         "tdeck_debug",
+        "tdeck_plus_fast",
     ):
         return
 
@@ -469,6 +472,7 @@ def configure_sensorlib_for_sx1262_esp32():
         "tlora_pager_sx1262_debug",
         "tdeck",
         "tdeck_debug",
+        "tdeck_plus_fast",
     ):
         return
 
@@ -485,7 +489,7 @@ def configure_sensorlib_for_sx1262_esp32():
         "+<bosch/common/common.cpp>",
         "+<platform/SensorCommStatic.cpp>",
     ]
-    if pio_env in ("tdeck", "tdeck_debug"):
+    if pio_env in ("tdeck", "tdeck_debug", "tdeck_plus_fast"):
         desired_src_filter.append("+<TouchDrvInterface.cpp>")
 
     update_library_build_metadata(
@@ -501,6 +505,7 @@ def configure_sdfat_for_sx1262_esp32():
         "tlora_pager_sx1262_debug",
         "tdeck",
         "tdeck_debug",
+        "tdeck_plus_fast",
     ):
         return
 
@@ -683,6 +688,7 @@ def disable_arduino_tinyusb_dfu_for_release_esp32():
         "tlora_pager_sx1262",
         "tlora_pager_lr1121",
         "tdeck",
+        "tdeck_plus_fast",
         "tdeck_pro_a7682e",
         "tdeck_pro_pcm512a",
         "wio_tracker_l2",

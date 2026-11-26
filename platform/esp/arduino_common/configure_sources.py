@@ -4,7 +4,8 @@ env.AppendUnique(CPPPATH=[env.subst("$PROJECT_DIR") + "/modules/core_hostlink/in
 source_filter = ["+<*>", "-<ble/>", "-<rnode_kiss/>",
                  "-<platform_ui_hostlink_runtime.cpp>", "-<ui/screens/gps/>"]
 if env.subst("$PIOENV") not in (
-        "wio_tracker_l2", "tlora_pager_sx1262", "tlora_pager_lr1121", "tdeck"):
+        "wio_tracker_l2", "tlora_pager_sx1262", "tlora_pager_lr1121", "tdeck",
+        "tdeck_plus_fast"):
     source_filter.append("-<hostlink/>")
 else:
     env.AppendUnique(CPPPATH=[

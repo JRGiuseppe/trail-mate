@@ -24,6 +24,16 @@
 #include "ui_lvgl_ux_packs/common/input_layout.h"
 #include "ui_lvgl_ux_packs/ux/ux_pack_registry.h"
 
+#if defined(TRAIL_MATE_DISABLE_UART_LOG) && TRAIL_MATE_DISABLE_UART_LOG
+#include <driver/uart.h>
+static void trailmate_fast_quiet_console()
+{
+    // stdout/printf still uses the ROM console on UART0. Raise its baud rate so
+    // the remaining printf() traffic costs microseconds instead of milliseconds.
+    (void)uart_set_baudrate(UART_NUM_0, 2000000);
+}
+#endif
+
 namespace
 {
 
@@ -98,8 +108,15 @@ namespace trailmate::apps::esp32_lvgl::arduino_startup_runtime
 
 void run()
 {
+#if defined(TRAIL_MATE_DISABLE_UART_LOG) && TRAIL_MATE_DISABLE_UART_LOG
+    // T-Deck: UART0 TX shares GPIO43 with the GPS UART, so these logs are never
+    // visible on USB. Leaving Serial un-begun turns every Serial.print into an
+    // immediate no-op instead of a blocking 115200-baud write on the UI loop.
+    trailmate_fast_quiet_console();
+#else
     Serial.begin(115200);
     delay(100);
+#endif
     platform::ui::usb_support::report_previous_exit_trace();
     Serial.printf("\n\n[Setup] ===== SYSTEM STARTUP =====\n");
     Serial.printf("[Setup] Serial initialized at 115200 baud\n");

@@ -14,6 +14,7 @@ def verify_release_esp32_tinyusb_dfu_disabled(target, source, env):
         "tlora_pager_sx1262",
         "tlora_pager_lr1121",
         "tdeck",
+        "tdeck_plus_fast",
         "tdeck_pro_a7682e",
         "tdeck_pro_pcm512a",
     }
@@ -32,7 +33,7 @@ def verify_release_esp32_tinyusb_dfu_disabled(target, source, env):
     managed_pager = env.get("PIOENV") in {
         "tlora_pager_sx1262", "tlora_pager_lr1121"
     }
-    managed_tdeck = env.get("PIOENV") == "tdeck"
+    managed_tdeck = env.get("PIOENV") in {"tdeck", "tdeck_plus_fast"}
     if not (managed_pager or managed_tdeck):
         forbidden_members += ("USBCDC.cpp.o",)
     if any(member in map_contents for member in forbidden_members):
