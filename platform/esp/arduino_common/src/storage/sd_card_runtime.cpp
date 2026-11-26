@@ -78,6 +78,7 @@ SdCardInfo s_info{};
 std::atomic<uint32_t> s_media_session{0};
 std::atomic<uint32_t> s_faulted_media_session{0};
 bool s_sdfat_mounted = false;
+uint8_t s_media_recovery_failures = 0;
 volatile bool s_external_block_owner_active = false;
 uint32_t s_last_sd_io_log_ms = 0;
 uint32_t s_suppressed_sd_io_logs = 0;
@@ -953,7 +954,14 @@ bool sd_recover_media()
         static uint32_t last_attempt = 0;
         static bool attempted = false;
         const auto now = sys::millis_now();
-        if (attempted && static_cast<uint32_t>(now - last_attempt) < 3000U) return false;
+        // A failed mount owns the shared SPI bus (display + radio) for up to a
+        // few seconds while it walks every fallback clock. Without a card, a
+        // fixed 3 s retry kept the UI frozen most of the time, so back off
+        // exponentially (3 s .. 60 s) after consecutive failures.
+        const uint32_t shift = s_media_recovery_failures < 5U ? s_media_recovery_failures : 5U;
+        uint32_t retry_ms = 3000U << shift;
+        if (retry_ms > 60000U) retry_ms = 60000U;
+        if (attempted && static_cast<uint32_t>(now - last_attempt) < retry_ms) return false;
         attempted = true;
         last_attempt = now;
         // Do not sync old cached metadata against a replacement card. The
@@ -963,7 +971,16 @@ bool sd_recover_media()
     }
     // Board policy supplies wiring, power and startup gating. Its mount guard
     // rechecks ownership if USB acquired the device after cleanup released it.
-    return platform::esp::boards::initializeStorage();
+    const bool recovered = platform::esp::boards::initializeStorage();
+    if (recovered)
+    {
+        s_media_recovery_failures = 0;
+    }
+    else if (s_media_recovery_failures < 0xFFU)
+    {
+        ++s_media_recovery_failures;
+    }
+    return recovered;
 }
 
 bool sd_card_uses_sdfat()
