@@ -58,6 +58,14 @@ const char* extensionFor(MapTileLayer layer)
     return layer == MapTileLayer::Poi ? "jsonl" : "png";
 }
 
+// TRAIL_MATE_MAP_FLAT_BASE_LAYOUT=1 reads base tiles from maps/<layer>/z/x/y.png,
+// the layout used by Meshtastic MUI, so one SD map set serves both firmwares.
+#if defined(TRAIL_MATE_MAP_FLAT_BASE_LAYOUT) && TRAIL_MATE_MAP_FLAT_BASE_LAYOUT
+constexpr const char* kBaseMapCategory = "maps";
+#else
+constexpr const char* kBaseMapCategory = "maps/base";
+#endif
+
 bool writePath(char* out_path,
                std::size_t out_size,
                const char* root,
@@ -247,7 +255,7 @@ bool MapTileResolver::resolvePath(const MapTileRef& ref,
     return writePath(out_path,
                      out_size,
                      root_prefix_,
-                     "maps/base",
+                     kBaseMapCategory,
                      baseLayerDir(ref.layer),
                      ref.z,
                      ref.x,
@@ -273,7 +281,7 @@ bool MapTileResolver::resolveDirectory(MapTileLayer layer,
     return writeDirectory(out_path,
                           out_size,
                           root_prefix_,
-                          "maps/base",
+                          kBaseMapCategory,
                           baseLayerDir(layer));
 }
 
